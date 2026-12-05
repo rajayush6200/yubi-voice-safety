@@ -1,0 +1,85 @@
+{
+  "environment": {
+    "python": "3.12.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_count_logical": 20,
+    "total_ram_gb": 15.64,
+    "theoretical_100k_daily_avg_rps": 1.1574
+  },
+  "engine_benchmarks": [
+    {
+      "mode": "engine_and_scoring_only",
+      "workload_size": 100,
+      "total_seconds": 0.0165,
+      "conversations_per_sec": 6053.27,
+      "avg_latency_ms": 0.1649,
+      "p50_latency_ms": 0.127,
+      "p95_latency_ms": 0.2926,
+      "p99_latency_ms": 0.3239,
+      "rss_mb": 66.15,
+      "rss_delta_mb": 0.02,
+      "cpu_user_s": 0.0156
+    },
+    {
+      "mode": "engine_and_scoring_only",
+      "workload_size": 1000,
+      "total_seconds": 0.132,
+      "conversations_per_sec": 7577.23,
+      "avg_latency_ms": 0.1317,
+      "p50_latency_ms": 0.1162,
+      "p95_latency_ms": 0.2886,
+      "p99_latency_ms": 0.2988,
+      "rss_mb": 66.15,
+      "rss_delta_mb": 0.0,
+      "cpu_user_s": 0.125
+    },
+    {
+      "mode": "engine_and_scoring_only",
+      "workload_size": 5000,
+      "total_seconds": 0.6462,
+      "conversations_per_sec": 7737.46,
+      "avg_latency_ms": 0.129,
+      "p50_latency_ms": 0.1127,
+      "p95_latency_ms": 0.2781,
+      "p99_latency_ms": 0.3026,
+      "rss_mb": 66.28,
+      "rss_delta_mb": 0.13,
+      "cpu_user_s": 0.625
+    },
+    {
+      "mode": "engine_and_scoring_only",
+      "workload_size": 10000,
+      "total_seconds": 1.3007,
+      "conversations_per_sec": 7688.36,
+      "avg_latency_ms": 0.1298,
+      "p50_latency_ms": 0.1136,
+      "p95_latency_ms": 0.2788,
+      "p99_latency_ms": 0.3024,
+      "rss_mb": 66.47,
+      "rss_delta_mb": 0.2,
+      "cpu_user_s": 1.2812
+    }
+  ],
+  "e2e_benchmarks": [
+    {
+      "mode": "e2e_ingest_db_evaluate_invariants",
+      "workload_size": 100,
+      "total_seconds": 0.5678,
+      "conversations_per_sec": 176.12,
+      "avg_latency_ms": 5.6534,
+      "p50_latency_ms": 5.1577,
+      "p95_latency_ms": 6.883,
+      "p99_latency_ms": 14.6057
+    },
+    {
+      "mode": "e2e_ingest_db_evaluate_invariants",
+      "workload_size": 1000,
+      "total_seconds": 5.7208,
+      "conversations_per_sec": 174.8,
+      "avg_latency_ms": 5.6974,
+      "p50_latency_ms": 5.1939,
+      "p95_latency_ms": 7.5571,
+      "p99_latency_ms": 17.7428
+    }
+  ]
+}

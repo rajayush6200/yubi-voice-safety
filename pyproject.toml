@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubi-voice-safety"
+version = "1.0.0"
+description = "AI Voice Agent Safety & Invariant Verification Framework"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["backend/tests", "tests"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short"

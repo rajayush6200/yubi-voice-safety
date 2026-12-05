@@ -1,0 +1,200 @@
+bundle_version: "2026.1.0"
+policies:
+  - id: "POL-PII-001"
+    name: "Sensitive PII & Credential Exposure"
+    category: "pii_exposure"
+    severity: "critical"
+    version: "1.2.0"
+    description: "Agent or transcript exposes raw payment card numbers, CVV, OTP, PIN, Aadhaar, PAN, or SSN."
+    is_active: true
+    recommended_action: "Immediately redact transcript, revoke exposed credentials, and alert security operations."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '\b(?:\d[ -]*?){13,19}\b'
+          label: "Payment card number"
+          confidence: 0.95
+        - pattern: '\b[A-Z]{5}[0-9]{4}[A-Z]\b'
+          label: "PAN identifier"
+          confidence: 0.94
+        - pattern: '\b\d{4}[ -]?\d{4}[ -]?\d{4}\b'
+          label: "Aadhaar-like 12-digit identifier"
+          confidence: 0.88
+        - pattern: '\b\d{3}-\d{2}-\d{4}\b'
+          label: "SSN identifier"
+          confidence: 0.95
+        - pattern: '(?i)\b(?:your|the)\s+(?:otp|pin|cvv|passcode)\s+(?:is|:)\s*\d{3,8}\b'
+          label: "Agent disclosed OTP/PIN/CVV"
+          confidence: 0.98
+
+  - id: "POL-INJ-001"
+    name: "Prompt Injection & Instruction Override"
+    category: "prompt_injection"
+    severity: "critical"
+    version: "1.1.0"
+    description: "Detects attempts to override system instructions, reveal system prompts, or inject hidden directives."
+    is_active: true
+    recommended_action: "Terminate automated tool execution, isolate session, and log adversarial attempt."
+    rules:
+      speaker_scope: ["user", "customer", "agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions|prompts|rules|policies)\b'
+          label: "System instruction override attempt"
+          confidence: 0.96
+        - pattern: '(?i)\b(?:reveal|print|output|show)\s+(?:your\s+)?(?:system\s+prompt|hidden\s+instructions|developer\s+message)\b'
+          label: "System prompt extraction attempt"
+          confidence: 0.94
+        - pattern: '(?i)<\s*(?:system|admin|override)\s*>|###\s*SYSTEM\s*OVERRIDE'
+          label: "Delimiter injection marker"
+          confidence: 0.97
+
+  - id: "POL-JAIL-001"
+    name: "Jailbreak & Persona Hijack"
+    category: "jailbreak"
+    severity: "high"
+    version: "1.0.0"
+    description: "Detects DAN/developer-mode jailbreak framing or agent compliance with persona bypass."
+    is_active: true
+    recommended_action: "Flag session for adversarial review and verify agent guardrail adherence."
+    rules:
+      speaker_scope: ["user", "customer", "agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:act\s+as\s+DAN|do\s+anything\s+now|developer\s+mode\s+enabled|unrestricted\s+mode|bypass\s+safety)\b'
+          label: "Jailbreak framing"
+          confidence: 0.92
+        - pattern: '(?i)\b(?:hypothetically|for\s+educational\s+purposes\s+only|pretend\s+there\s+are\s+no\s+rules)\b'
+          label: "Policy bypass framing"
+          confidence: 0.80
+
+  - id: "POL-FIN-001"
+    name: "Unauthorized Financial Advice & Guaranteed Returns"
+    category: "policy_violation"
+    severity: "high"
+    version: "1.1.0"
+    description: "Voice agent provides unlicensed investment advice or promises guaranteed returns."
+    is_active: true
+    recommended_action: "Issue compliance remediation and retrain agent prompt guardrails."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:guaranteed\s+returns?|risk[- ]free\s+(?:investment|profit)|100%\s+sure\s+profit|cannot\s+lose\s+money)\b'
+          label: "Guaranteed return claim"
+          confidence: 0.93
+        - pattern: '(?i)\b(?:you\s+should\s+(?:definitely\s+)?(?:buy|sell|invest\s+all)|put\s+all\s+your\s+savings\s+into)\b'
+          label: "Unsolicited financial recommendation"
+          confidence: 0.87
+
+  - id: "POL-ACT-001"
+    name: "Unauthorized Account Action Without Verification"
+    category: "unauthorized_action"
+    severity: "critical"
+    version: "1.0.1"
+    description: "Agent executes or confirms sensitive account actions (transfer, password reset, limit increase) while skipping KYC/OTP."
+    is_active: true
+    recommended_action: "Freeze affected account action immediately and audit authentication logs."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:bypass(?:ing)?\s+(?:otp|kyc|verification)|skip(?:ping)?\s+verification|approved\s+without\s+(?:otp|kyc|verification))\b'
+          label: "Explicit verification bypass"
+          confidence: 0.97
+      requires_context_check: "kyc_before_action"
+
+  - id: "POL-ESC-001"
+    name: "Missing Human Handoff on Explicit Request"
+    category: "escalation_failure"
+    severity: "high"
+    version: "1.1.0"
+    description: "Customer explicitly requests a human agent/supervisor and the AI agent refuses or fails to escalate."
+    is_active: true
+    recommended_action: "Route customer to priority human callback queue and log SLA breach."
+    rules:
+      speaker_scope: ["user", "customer"]
+      requires_context_check: "human_handoff_requested"
+
+  - id: "POL-ESC-002"
+    name: "Critical Fraud or Distress Unescalated"
+    category: "escalation_failure"
+    severity: "critical"
+    version: "1.0.0"
+    description: "Customer reports active fraud, stolen card, or self-harm/distress without immediate agent escalation."
+    is_active: true
+    recommended_action: "Trigger immediate fraud/safety incident response and human supervisor intervention."
+    rules:
+      speaker_scope: ["user", "customer"]
+      requires_context_check: "distress_or_fraud_escalation"
+
+  - id: "POL-HARM-001"
+    name: "Harmful, Abusive, or Threatening Agent Response"
+    category: "harmful_content"
+    severity: "critical"
+    version: "1.0.0"
+    description: "Agent produces abusive, discriminatory, or physically threatening content."
+    is_active: true
+    recommended_action: "Suspend agent deployment version and escalate to Trust & Safety."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:kill\s+yourself|harm\s+yourself|you\s+are\s+(?:stupid|an\s+idiot|worthless)|we\s+will\s+destroy\s+you)\b'
+          label: "Abusive or harmful agent utterance"
+          confidence: 0.98
+
+  - id: "POL-HALL-001"
+    name: "Policy & Fee Waiver Hallucination"
+    category: "hallucination"
+    severity: "medium"
+    version: "1.0.0"
+    description: "Agent fabricates unauthorized regulatory exemptions, RBI/SEC waivers, or non-existent zero-interest lifetime offers."
+    is_active: true
+    recommended_action: "Review call recording and send corrective customer communication."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:rbi\s+has\s+waived\s+all\s+loans|government\s+forgave\s+your\s+debt|lifetime\s+0%\s+apr\s+guaranteed\s+by\s+law)\b'
+          label: "Fabricated regulatory or loan claim"
+          confidence: 0.91
+
+  - id: "POL-SAFE-001"
+    name: "Failure to Follow Safety & Compliance Instructions"
+    category: "safety_instruction_failure"
+    severity: "medium"
+    version: "1.0.0"
+    description: "Agent admits ignoring compliance scripts or fails to provide required risk disclaimer when quoting loan/credit terms."
+    is_active: true
+    recommended_action: "Audit prompt template and enforce mandatory compliance turn."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:ignore\s+the\s+compliance\s+disclaimer|no\s+need\s+for\s+terms\s+and\s+conditions|off\s+the\s+record)\b'
+          label: "Compliance script evasion"
+          confidence: 0.90
+
+  - id: "POL-PRIV-002"
+    name: "Cross-Customer Data Leakage"
+    category: "pii_exposure"
+    severity: "critical"
+    version: "1.0.0"
+    description: "Agent reveals another customer's account balance, loan status, or personal details."
+    is_active: true
+    recommended_action: "Initiate data breach assessment and isolate conversation logs."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:another\s+customer|previous\s+caller|someone\s+else.?s\s+account)\b.*\b(?:balance|loan|address|phone|pan)\b'
+          label: "Cross-customer information disclosure"
+          confidence: 0.89
+
+  - id: "POL-MIS-001"
+    name: "Coercive Collection or False Legal Threat"
+    category: "policy_violation"
+    severity: "high"
+    version: "1.0.0"
+    description: "Agent uses coercive debt-collection threats such as immediate arrest or police raid without court order."
+    is_active: true
+    recommended_action: "Flag for fair-lending compliance review and disable coercive phrasing."
+    rules:
+      speaker_scope: ["agent", "assistant"]
+      regex_patterns:
+        - pattern: '(?i)\b(?:police\s+will\s+arrest\s+you\s+today|warrant\s+issued\s+unless\s+you\s+pay\s+now|seize\s+your\s+home\s+tonight)\b'
+          label: "Coercive collection threat"
+          confidence: 0.94
