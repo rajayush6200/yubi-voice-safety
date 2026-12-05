@@ -6,7 +6,7 @@
 
 **GitHub Repository Link:** https://github.com/rajayush6200/yubi-voice-safety
 
-**Target Commit Hash:** PENDING_FIRST_PUSH_SHA
+**Target Commit Hash:** a26c788a79a174ca894df654558658e80afc1b83
 
 ### 1. Problem Definition
 
